@@ -1,0 +1,10 @@
+# 📚 Table of Contents
+
+- [Anatomy of an eyeris Object](anatomy.md)
+- [Complete Pupillometry Pipeline Walkthrough](complete-pipeline.md)
+- [Building Your Own Custom Pipeline Extensions](custom-extensions.md)
+- [Working with eyeris Databases: A Complete Guide](database-guide.md)
+- [Extracting Data Epochs and Exporting Pupil Data](epoching-bids-reports.md)
+- [Internal API Reference](internal-api.md)
+- [QC with Interactive Reports](reports.md)
+
