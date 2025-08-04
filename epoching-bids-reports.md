@@ -64,7 +64,7 @@ eye_1a <- eye |>
 #> ℹ [INFO] Block 1: found 10 matching events for PROBE
 #> ✔ [OKAY] Done!
 #> ✔ [OKAY] Block 1: pupil data from 10 unique event messages extracted
-#> ✔ [OKAY] Pupil epoching completed in 0.23 seconds
+#> ✔ [OKAY] Pupil epoching completed in 0.21 seconds
 #> ℹ [INFO] Recalculating epoched confounds for new epochs...
 ```
 
@@ -149,7 +149,7 @@ eye_1b <- eye |>
 #> ℹ [INFO] Block 1: found 5 matching events for PROBESTARTtrial
 #> ✔ [OKAY] Done!
 #> ✔ [OKAY] Block 1: pupil data from 5 unique event messages extracted
-#> ✔ [OKAY] Pupil epoching completed in 0.07 seconds
+#> ✔ [OKAY] Pupil epoching completed in 0.06 seconds
 #> ℹ [INFO] Recalculating epoched confounds for new epochs...
 
 eye_1b |>
