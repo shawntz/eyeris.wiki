@@ -1,6 +1,7 @@
 # 📚 Table of Contents
 
 - [Anatomy of an eyeris Object](anatomy.md)
+- [Chunked eyerisdb Database Export for Large Datasets](chunked-database-export.md)
 - [Complete Pupillometry Pipeline Walkthrough](complete-pipeline.md)
 - [Building Your Own Custom Pipeline Extensions](custom-extensions.md)
 - [Working with eyeris Databases: A Complete Guide](database-guide.md)
