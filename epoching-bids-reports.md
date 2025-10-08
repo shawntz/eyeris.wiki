@@ -30,19 +30,20 @@ library(eyeris)
 # Load the example memory task file and run default glassbox preproc workflow
 demo_data <- eyelink_asc_demo_dataset()
 eye <- glassbox(demo_data)
-#> ✔ [OKAY] Running eyeris::load_asc()
-#> ℹ [INFO] Processing block: block_1
-#> ✔ [OKAY] Running eyeris::deblink() for block_1
-#> ✔ [OKAY] Running eyeris::detransient() for block_1
-#> ✔ [OKAY] Running eyeris::interpolate() for block_1
-#> ✔ [OKAY] Running eyeris::lpfilt() for block_1
-#> ! [WARN] Skipping eyeris::downsample() for block_1
-#> ! [WARN] Skipping eyeris::bin() for block_1
-#> ! [WARN] Skipping eyeris::detrend() for block_1
-#> ✔ [OKAY] Running eyeris::zscore() for block_1
-#> ℹ [INFO] Block processing summary:
-#> ℹ [INFO] block_1: OK (steps: 6, latest: pupil_raw_deblink_detransient_interpolate_lpfilt_z)
-#> ✔ [OKAY] Running eyeris::summarize_confounds()
+#> ✔ [2025-10-08 03:04:05] [OKAY] Running eyeris::load_asc()
+#> ℹ [2025-10-08 03:04:05] [INFO] Processing block: block_1
+#> ✔ [2025-10-08 03:04:05] [OKAY] Running eyeris::deblink() for block_1
+#> ✔ [2025-10-08 03:04:05] [OKAY] Running eyeris::detransient() for block_1
+#> ✔ [2025-10-08 03:04:05] [OKAY] Running eyeris::interpolate() for block_1
+#> ✔ [2025-10-08 03:04:05] [OKAY] Running eyeris::lpfilt() for block_1
+#> ! [2025-10-08 03:04:05] [WARN] Skipping eyeris::downsample() for block_1
+#> ! [2025-10-08 03:04:05] [WARN] Skipping eyeris::bin() for block_1
+#> ! [2025-10-08 03:04:05] [WARN] Skipping eyeris::detrend() for block_1
+#> ✔ [2025-10-08 03:04:05] [OKAY] Running eyeris::zscore() for block_1
+#> ℹ [2025-10-08 03:04:05] [INFO] Block processing summary:
+#> ℹ [2025-10-08 03:04:05] [INFO] block_1: OK (steps: 6, latest:
+#> pupil_raw_deblink_detransient_interpolate_lpfilt_z)
+#> ✔ [2025-10-08 03:04:05] [OKAY] Running eyeris::summarize_confounds()
 ```
 
 ## 2 Extract Data Epochs
@@ -60,12 +61,14 @@ eye <- glassbox(demo_data)
 ``` r
 eye_1a <- eye |>
   epoch(events = "PROBE*", limits = c(-1, 1))
-#> ℹ Epoching pupil data...
-#> ℹ [INFO] Block 1: found 10 matching events for PROBE
-#> ✔ [OKAY] Done!
-#> ✔ [OKAY] Block 1: pupil data from 10 unique event messages extracted
-#> ✔ [OKAY] Pupil epoching completed in 0.30 seconds
-#> ℹ [INFO] Recalculating epoched confounds for new epochs...
+#> ℹ [2025-10-08 03:04:05] [INFO] Epoching pupil data...
+#> ℹ [2025-10-08 03:04:05] [INFO] Block 1: found 10 matching events for PROBE
+#> ✔ [2025-10-08 03:04:05] [OKAY] Done!
+#> ✔ [2025-10-08 03:04:05] [OKAY] Block 1: pupil data from 10 unique event
+#> messages extracted
+#> ✔ [2025-10-08 03:04:05] [OKAY] Pupil epoching completed in 0.21 seconds
+#> ℹ [2025-10-08 03:04:05] [INFO] Recalculating epoched confounds for new
+#> epochs...
 ```
 
 Now, if you take a look at `eye`, you’ll notice there’s a new list
@@ -145,12 +148,15 @@ eye_1b <- eye |>
     limits = c(0, 1),
     label = "probeAfter"
   )
-#> ℹ Epoching pupil data...
-#> ℹ [INFO] Block 1: found 5 matching events for PROBESTARTtrial
-#> ✔ [OKAY] Done!
-#> ✔ [OKAY] Block 1: pupil data from 5 unique event messages extracted
-#> ✔ [OKAY] Pupil epoching completed in 0.06 seconds
-#> ℹ [INFO] Recalculating epoched confounds for new epochs...
+#> ℹ [2025-10-08 03:04:06] [INFO] Epoching pupil data...
+#> ℹ [2025-10-08 03:04:06] [INFO] Block 1: found 5 matching events for
+#> PROBESTARTtrial
+#> ✔ [2025-10-08 03:04:06] [OKAY] Done!
+#> ✔ [2025-10-08 03:04:06] [OKAY] Block 1: pupil data from 5 unique event messages
+#> extracted
+#> ✔ [2025-10-08 03:04:06] [OKAY] Pupil epoching completed in 0.06 seconds
+#> ℹ [2025-10-08 03:04:06] [INFO] Recalculating epoched confounds for new
+#> epochs...
 
 eye_1b |>
   purrr::pluck("epoch_probeAfter") |>

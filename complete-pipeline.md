@@ -69,8 +69,49 @@ If you haven’t already installed the `eyeris` package:
 ``` r
 library(eyeris)
 #> 
-#> eyeris v2.1.1 - Lumpy Space Princess ꒰•ᴗ•｡꒱۶
+#> eyeris v3.0.1 - Lumpy Space Princess ꒰•ᴗ•｡꒱۶
 #> Welcome! Type ?`eyeris` to get started.
+#> ** DuckDB not found. Database features are disabled.
+#> 
+#> => To install DuckDB:
+#>   - macOS: install.packages('duckdb', type = 'binary')
+#>   - Linux: use system packages (e.g., `sudo apt-get install r-cran-duckdb`)
+#>            or install.packages('duckdb') if binaries are available
+#>   - Windows: install.packages('duckdb')
+#> 
+#> Once installed, restart R and reload eyeris to enable database storage
+#> (bidsify(..., db_enabled = TRUE) and eyeris_db_* functions).
+#> ** Arrow not found. Parquet operations will use DuckDB fallback (slower).
+#> 
+#> => To install Arrow:
+#> 
+#>   - macOS:
+#>     1. First install system dependencies with Homebrew:
+#>        brew update
+#>        brew install pkg-config cmake apache-arrow
+#>     2. Then install the R package:
+#>        install.packages('arrow', type = 'binary')
+#> 
+#>   - Linux (Ubuntu/Debian):
+#>     1. Install system dependencies:
+#>        sudo apt-get update
+#>        sudo apt-get install -y libcurl4-openssl-dev libssl-dev
+#>     2. Then install the R package:
+#>        install.packages('arrow')
+#> 
+#>   - Linux (Fedora/RHEL):
+#>     1. Install system dependencies:
+#>        sudo dnf install libcurl-devel openssl-devel
+#>     2. Then install the R package:
+#>        install.packages('arrow')
+#> 
+#>   - Windows:
+#>     install.packages('arrow')
+#> 
+#> For more details, see: https://arrow.apache.org/docs/r/
+#> 
+#> Once installed, restart R and reload eyeris to enable faster parquet export/import
+#> (eyeris_db_to_parquet(), read_eyeris_parquet(), and related functions).
 ```
 
 ### Loading Your Raw Data
@@ -90,23 +131,24 @@ parameters and pipeline recipe:
 ``` r
 # Run an automated pipeline with no real-time inspection of parameters
 output <- eyeris::glassbox(demo_data)
-#> ✔ [OKAY] Running eyeris::load_asc()
-#> ℹ [INFO] Processing block: block_1
-#> ✔ [OKAY] Running eyeris::deblink() for block_1
-#> ✔ [OKAY] Running eyeris::detransient() for block_1
-#> ✔ [OKAY] Running eyeris::interpolate() for block_1
-#> ✔ [OKAY] Running eyeris::lpfilt() for block_1
+#> ✔ [2025-10-08 03:04:01] [OKAY] Running eyeris::load_asc()
+#> ℹ [2025-10-08 03:04:02] [INFO] Processing block: block_1
+#> ✔ [2025-10-08 03:04:02] [OKAY] Running eyeris::deblink() for block_1
+#> ✔ [2025-10-08 03:04:02] [OKAY] Running eyeris::detransient() for block_1
+#> ✔ [2025-10-08 03:04:02] [OKAY] Running eyeris::interpolate() for block_1
+#> ✔ [2025-10-08 03:04:02] [OKAY] Running eyeris::lpfilt() for block_1
 ```
 
 <img src="complete-pipeline_files/figure-gfm/unnamed-chunk-3-1.png" width="100%" />
 
-    #> ! [WARN] Skipping eyeris::downsample() for block_1
-    #> ! [WARN] Skipping eyeris::bin() for block_1
-    #> ! [WARN] Skipping eyeris::detrend() for block_1
-    #> ✔ [OKAY] Running eyeris::zscore() for block_1
-    #> ℹ [INFO] Block processing summary:
-    #> ℹ [INFO] block_1: OK (steps: 6, latest: pupil_raw_deblink_detransient_interpolate_lpfilt_z)
-    #> ✔ [OKAY] Running eyeris::summarize_confounds()
+    #> ! [2025-10-08 03:04:02] [WARN] Skipping eyeris::downsample() for block_1
+    #> ! [2025-10-08 03:04:02] [WARN] Skipping eyeris::bin() for block_1
+    #> ! [2025-10-08 03:04:02] [WARN] Skipping eyeris::detrend() for block_1
+    #> ✔ [2025-10-08 03:04:02] [OKAY] Running eyeris::zscore() for block_1
+    #> ℹ [2025-10-08 03:04:02] [INFO] Block processing summary:
+    #> ℹ [2025-10-08 03:04:02] [INFO] block_1: OK (steps: 6, latest:
+    #> pupil_raw_deblink_detransient_interpolate_lpfilt_z)
+    #> ✔ [2025-10-08 03:04:02] [OKAY] Running eyeris::summarize_confounds()
 
     # Preview first and second steps of the pipeline
     plot(
@@ -115,8 +157,8 @@ output <- eyeris::glassbox(demo_data)
       preview_window = c(0, max(output$timeseries$block_1$time_secs)),
       seed = 0
     )
-    #> ℹ [INFO] Plotting block 1 from possible blocks: 1
-    #> ℹ [INFO] Plotting with sampling rate: 1000 Hz
+    #> ℹ [2025-10-08 03:04:02] [INFO] Plotting block 1 with sampling rate 1000 Hz from
+    #> possible blocks: 1
 
 <img src="complete-pipeline_files/figure-gfm/unnamed-chunk-3-2.png" width="100%" /><img src="complete-pipeline_files/figure-gfm/unnamed-chunk-3-3.png" width="100%" />
 
@@ -141,19 +183,20 @@ output <- eyeris::glassbox(
   deblink = list(extend = 40),
   lpfilt = list(plot_freqz = FALSE)
 )
-#> ✔ [OKAY] Running eyeris::load_asc()
-#> ℹ [INFO] Processing block: block_1
-#> ✔ [OKAY] Running eyeris::deblink() for block_1
-#> ✔ [OKAY] Running eyeris::detransient() for block_1
-#> ✔ [OKAY] Running eyeris::interpolate() for block_1
-#> ✔ [OKAY] Running eyeris::lpfilt() for block_1
-#> ! [WARN] Skipping eyeris::downsample() for block_1
-#> ! [WARN] Skipping eyeris::bin() for block_1
-#> ! [WARN] Skipping eyeris::detrend() for block_1
-#> ✔ [OKAY] Running eyeris::zscore() for block_1
-#> ℹ [INFO] Block processing summary:
-#> ℹ [INFO] block_1: OK (steps: 6, latest: pupil_raw_deblink_detransient_interpolate_lpfilt_z)
-#> ✔ [OKAY] Running eyeris::summarize_confounds()
+#> ✔ [2025-10-08 03:04:03] [OKAY] Running eyeris::load_asc()
+#> ℹ [2025-10-08 03:04:03] [INFO] Processing block: block_1
+#> ✔ [2025-10-08 03:04:03] [OKAY] Running eyeris::deblink() for block_1
+#> ✔ [2025-10-08 03:04:03] [OKAY] Running eyeris::detransient() for block_1
+#> ✔ [2025-10-08 03:04:03] [OKAY] Running eyeris::interpolate() for block_1
+#> ✔ [2025-10-08 03:04:04] [OKAY] Running eyeris::lpfilt() for block_1
+#> ! [2025-10-08 03:04:04] [WARN] Skipping eyeris::downsample() for block_1
+#> ! [2025-10-08 03:04:04] [WARN] Skipping eyeris::bin() for block_1
+#> ! [2025-10-08 03:04:04] [WARN] Skipping eyeris::detrend() for block_1
+#> ✔ [2025-10-08 03:04:04] [OKAY] Running eyeris::zscore() for block_1
+#> ℹ [2025-10-08 03:04:04] [INFO] Block processing summary:
+#> ℹ [2025-10-08 03:04:04] [INFO] block_1: OK (steps: 6, latest:
+#> pupil_raw_deblink_detransient_interpolate_lpfilt_z)
+#> ✔ [2025-10-08 03:04:04] [OKAY] Running eyeris::summarize_confounds()
 ```
 
 ##### Pipeline Steps with Overridable Parameters
