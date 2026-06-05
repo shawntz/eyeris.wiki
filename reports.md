@@ -87,7 +87,7 @@ Here, notice specifically these two files:
 
 > `sub-001.html` will look something like this:
 
-<img src="https://github.com/shawntz/eyeris/raw/dev/inst/figures/report_example_annotated-1.png" width="75%" />
+<img src="https://github.com/shawntz/eyeris/raw/dev/inst/figures/report_example_annotated-1.png" alt="" width="75%" />
 
 ## 4 Data QC of Extracted Pupil Epochs with Interactive Reports
 
@@ -107,7 +107,7 @@ Here, notice specifically these two files:
 > optimize your signal-to-noise ratio** **with as little overhead as
 > possible!**
 
-<img src="https://github.com/shawntz/eyeris/raw/dev/inst/figures/interactive-reports-demo.gif" width="100%" />
+<img src="https://github.com/shawntz/eyeris/raw/dev/inst/figures/interactive-reports-demo.gif" alt="" width="100%" />
 
 ## 5 Gaze Heatmaps
 

@@ -116,12 +116,83 @@ library(eyeris)
 
 ### Loading Your Raw Data
 
+#### Using the Demo Dataset
+
 For this demo, we’ll use our built in demo dataset, which contains a
 handful of trials from an associative memory task recorded in our lab.
 
 ``` r
 demo_data <- eyelink_asc_demo_dataset()
 ```
+
+#### Loading Your Own Custom Data
+
+To load your own EyeLink pupillometry data, you need an `.asc` file
+converted from your original `.edf` file using the official EyeLink
+`edf2asc` command-line utility provided by SR Research.
+
+**Expected Data Format:**
+
+The `.asc` file should be a standard EyeLink ASCII output file
+containing:
+
+- Sample data with timestamps, gaze coordinates (x, y), and pupil size
+- Event messages (e.g., `MSG` lines with trial markers, stimulus onsets)
+- Recording metadata (sample rate, pupil measurement type, etc.)
+
+**Example Code for Loading Custom Data:**
+
+``` r
+# Point to your own .asc file
+my_data_path <- "/path/to/your/data/participant_01.asc"
+
+# Load the data file
+my_data <- eyeris::glassbox(my_data_path)
+```
+
+**Important Notes:**
+
+- **File Path**: Replace `"/path/to/your/data/participant_01.asc"` with
+  the actual path to your `.asc` file.
+
+- **Block Handling**: Use `block = "auto"` (default) to automatically
+  detect multiple recording segments within the same file. This is
+  recommended for most use cases. See `?eyeris::load_asc` for other
+  options.
+
+- **Binocular Data**: If you have binocular recordings, you can specify
+  how to handle them:
+
+  ``` r
+  # Average both eyes (default)
+  my_data <- eyeris::glassbox(
+    my_data_path,
+    load_asc = list(binocular_mode = "average")
+  )
+
+  # Use only left eye
+  my_data <- eyeris::glassbox(
+    my_data_path,
+    load_asc = list(binocular_mode = "left")
+  )
+
+  # Use only right eye
+  my_data <- eyeris::glassbox(
+    my_data_path,
+    load_asc = list(binocular_mode = "right")
+  )
+
+  # Process both eyes independently
+  my_data <- eyeris::glassbox(
+    my_data_path,
+    load_asc = list(binocular_mode = "both")
+  )
+  ```
+
+- **Data Quality**: Ensure your data was recorded **without** online
+  filtering applied by the EyeLink Host PC. The `eyeris` pipeline
+  expects raw, unfiltered data. See the [Caveats](#caveats) section
+  below for more details on this critical requirement.
 
 ### Running the Fully-Automated Pipeline
 
@@ -131,24 +202,24 @@ parameters and pipeline recipe:
 ``` r
 # Run an automated pipeline with no real-time inspection of parameters
 output <- eyeris::glassbox(demo_data)
-#> ✔ [2025-10-08 03:04:01] [OKAY] Running eyeris::load_asc()
-#> ℹ [2025-10-08 03:04:02] [INFO] Processing block: block_1
-#> ✔ [2025-10-08 03:04:02] [OKAY] Running eyeris::deblink() for block_1
-#> ✔ [2025-10-08 03:04:02] [OKAY] Running eyeris::detransient() for block_1
-#> ✔ [2025-10-08 03:04:02] [OKAY] Running eyeris::interpolate() for block_1
-#> ✔ [2025-10-08 03:04:02] [OKAY] Running eyeris::lpfilt() for block_1
+#> ✔ [2026-06-05 04:06:40] [OKAY] Running eyeris::load_asc()
+#> ℹ [2026-06-05 04:06:40] [INFO] Processing block: block_1
+#> ✔ [2026-06-05 04:06:40] [OKAY] Running eyeris::deblink() for block_1
+#> ✔ [2026-06-05 04:06:41] [OKAY] Running eyeris::detransient() for block_1
+#> ✔ [2026-06-05 04:06:41] [OKAY] Running eyeris::interpolate() for block_1
+#> ✔ [2026-06-05 04:06:41] [OKAY] Running eyeris::lpfilt() for block_1
 ```
 
-<img src="complete-pipeline_files/figure-gfm/unnamed-chunk-3-1.png" width="100%" />
+<img src="complete-pipeline_files/figure-gfm/unnamed-chunk-3-1.png" alt="" width="100%" />
 
-    #> ! [2025-10-08 03:04:02] [WARN] Skipping eyeris::downsample() for block_1
-    #> ! [2025-10-08 03:04:02] [WARN] Skipping eyeris::bin() for block_1
-    #> ! [2025-10-08 03:04:02] [WARN] Skipping eyeris::detrend() for block_1
-    #> ✔ [2025-10-08 03:04:02] [OKAY] Running eyeris::zscore() for block_1
-    #> ℹ [2025-10-08 03:04:02] [INFO] Block processing summary:
-    #> ℹ [2025-10-08 03:04:02] [INFO] block_1: OK (steps: 6, latest:
+    #> ! [2026-06-05 04:06:41] [WARN] Skipping eyeris::downsample() for block_1
+    #> ! [2026-06-05 04:06:41] [WARN] Skipping eyeris::bin() for block_1
+    #> ! [2026-06-05 04:06:41] [WARN] Skipping eyeris::detrend() for block_1
+    #> ✔ [2026-06-05 04:06:41] [OKAY] Running eyeris::zscore() for block_1
+    #> ℹ [2026-06-05 04:06:41] [INFO] Block processing summary:
+    #> ℹ [2026-06-05 04:06:41] [INFO] block_1: OK (steps: 6, latest:
     #> pupil_raw_deblink_detransient_interpolate_lpfilt_z)
-    #> ✔ [2025-10-08 03:04:02] [OKAY] Running eyeris::summarize_confounds()
+    #> ✔ [2026-06-05 04:06:41] [OKAY] Running eyeris::summarize_confounds()
 
     # Preview first and second steps of the pipeline
     plot(
@@ -157,10 +228,10 @@ output <- eyeris::glassbox(demo_data)
       preview_window = c(0, max(output$timeseries$block_1$time_secs)),
       seed = 0
     )
-    #> ℹ [2025-10-08 03:04:02] [INFO] Plotting block 1 with sampling rate 1000 Hz from
+    #> ℹ [2026-06-05 04:06:41] [INFO] Plotting block 1 with sampling rate 1000 Hz from
     #> possible blocks: 1
 
-<img src="complete-pipeline_files/figure-gfm/unnamed-chunk-3-2.png" width="100%" /><img src="complete-pipeline_files/figure-gfm/unnamed-chunk-3-3.png" width="100%" />
+<img src="complete-pipeline_files/figure-gfm/unnamed-chunk-3-2.png" alt="" width="100%" /><img src="complete-pipeline_files/figure-gfm/unnamed-chunk-3-3.png" alt="" width="100%" />
 
 ### Running the Pipeline Interactively
 
@@ -183,20 +254,20 @@ output <- eyeris::glassbox(
   deblink = list(extend = 40),
   lpfilt = list(plot_freqz = FALSE)
 )
-#> ✔ [2025-10-08 03:04:03] [OKAY] Running eyeris::load_asc()
-#> ℹ [2025-10-08 03:04:03] [INFO] Processing block: block_1
-#> ✔ [2025-10-08 03:04:03] [OKAY] Running eyeris::deblink() for block_1
-#> ✔ [2025-10-08 03:04:03] [OKAY] Running eyeris::detransient() for block_1
-#> ✔ [2025-10-08 03:04:03] [OKAY] Running eyeris::interpolate() for block_1
-#> ✔ [2025-10-08 03:04:04] [OKAY] Running eyeris::lpfilt() for block_1
-#> ! [2025-10-08 03:04:04] [WARN] Skipping eyeris::downsample() for block_1
-#> ! [2025-10-08 03:04:04] [WARN] Skipping eyeris::bin() for block_1
-#> ! [2025-10-08 03:04:04] [WARN] Skipping eyeris::detrend() for block_1
-#> ✔ [2025-10-08 03:04:04] [OKAY] Running eyeris::zscore() for block_1
-#> ℹ [2025-10-08 03:04:04] [INFO] Block processing summary:
-#> ℹ [2025-10-08 03:04:04] [INFO] block_1: OK (steps: 6, latest:
+#> ✔ [2026-06-05 04:06:42] [OKAY] Running eyeris::load_asc()
+#> ℹ [2026-06-05 04:06:42] [INFO] Processing block: block_1
+#> ✔ [2026-06-05 04:06:42] [OKAY] Running eyeris::deblink() for block_1
+#> ✔ [2026-06-05 04:06:42] [OKAY] Running eyeris::detransient() for block_1
+#> ✔ [2026-06-05 04:06:42] [OKAY] Running eyeris::interpolate() for block_1
+#> ✔ [2026-06-05 04:06:42] [OKAY] Running eyeris::lpfilt() for block_1
+#> ! [2026-06-05 04:06:42] [WARN] Skipping eyeris::downsample() for block_1
+#> ! [2026-06-05 04:06:42] [WARN] Skipping eyeris::bin() for block_1
+#> ! [2026-06-05 04:06:42] [WARN] Skipping eyeris::detrend() for block_1
+#> ✔ [2026-06-05 04:06:42] [OKAY] Running eyeris::zscore() for block_1
+#> ℹ [2026-06-05 04:06:42] [INFO] Block processing summary:
+#> ℹ [2026-06-05 04:06:42] [INFO] block_1: OK (steps: 6, latest:
 #> pupil_raw_deblink_detransient_interpolate_lpfilt_z)
-#> ✔ [2025-10-08 03:04:04] [OKAY] Running eyeris::summarize_confounds()
+#> ✔ [2026-06-05 04:06:42] [OKAY] Running eyeris::summarize_confounds()
 ```
 
 ##### Pipeline Steps with Overridable Parameters
@@ -337,7 +408,7 @@ into consideration:
   of Anesthesiology and in the Wagner lab under the Department of
   Psychology, and *co-author of* `eyeris`.
 
-<img src="psychopy-eyetracker-sr-research-plug-in.png" width="80%" style="display: block; margin: auto;" />
+<img src="psychopy-eyetracker-sr-research-plug-in.png" alt="" width="80%" style="display: block; margin: auto;" />
 
 ------------------------------------------------------------------------
 
