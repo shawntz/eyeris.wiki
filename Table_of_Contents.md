@@ -7,5 +7,6 @@
 - [Working with eyeris Databases: A Complete Guide](database-guide.md)
 - [Extracting Data Epochs and Exporting Pupil Data](epoching-bids-reports.md)
 - [Internal API Reference](internal-api.md)
+- [Preprocessing Multiple Runs Stored in Separate Files](multiple-runs-separate-files.md)
 - [QC with Interactive Reports](reports.md)
 
