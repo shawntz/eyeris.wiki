@@ -1,5 +1,6 @@
 # 📚 Table of Contents
 
+- [Built for the Age of AI Coding Agents](agents.md)
 - [Anatomy of an eyeris Object](anatomy.md)
 - [Chunked eyerisdb Database Export for Large Datasets](chunked-database-export.md)
 - [Complete Pupillometry Pipeline Walkthrough](complete-pipeline.md)
