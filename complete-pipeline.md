@@ -202,24 +202,24 @@ parameters and pipeline recipe:
 ``` r
 # Run an automated pipeline with no real-time inspection of parameters
 output <- eyeris::glassbox(demo_data)
-#> ✔ [2026-07-18 21:19:16] [OKAY] Running eyeris::load_asc()
-#> ℹ [2026-07-18 21:19:16] [INFO] Processing block: block_1
-#> ✔ [2026-07-18 21:19:16] [OKAY] Running eyeris::deblink() for block_1
-#> ✔ [2026-07-18 21:19:16] [OKAY] Running eyeris::detransient() for block_1
-#> ✔ [2026-07-18 21:19:16] [OKAY] Running eyeris::interpolate() for block_1
-#> ✔ [2026-07-18 21:19:16] [OKAY] Running eyeris::lpfilt() for block_1
+#> ✔ [2026-07-18 23:31:33] [OKAY] Running eyeris::load_asc()
+#> ℹ [2026-07-18 23:31:33] [INFO] Processing block: block_1
+#> ✔ [2026-07-18 23:31:33] [OKAY] Running eyeris::deblink() for block_1
+#> ✔ [2026-07-18 23:31:33] [OKAY] Running eyeris::detransient() for block_1
+#> ✔ [2026-07-18 23:31:33] [OKAY] Running eyeris::interpolate() for block_1
+#> ✔ [2026-07-18 23:31:33] [OKAY] Running eyeris::lpfilt() for block_1
 ```
 
 <img src="complete-pipeline_files/figure-gfm/unnamed-chunk-3-1.png" alt="" width="100%" />
 
-    #> ! [2026-07-18 21:19:16] [WARN] Skipping eyeris::downsample() for block_1
-    #> ! [2026-07-18 21:19:16] [WARN] Skipping eyeris::bin() for block_1
-    #> ! [2026-07-18 21:19:16] [WARN] Skipping eyeris::detrend() for block_1
-    #> ✔ [2026-07-18 21:19:16] [OKAY] Running eyeris::zscore() for block_1
-    #> ℹ [2026-07-18 21:19:16] [INFO] Block processing summary:
-    #> ℹ [2026-07-18 21:19:16] [INFO] block_1: OK (steps: 6, latest:
+    #> ! [2026-07-18 23:31:34] [WARN] Skipping eyeris::downsample() for block_1
+    #> ! [2026-07-18 23:31:34] [WARN] Skipping eyeris::bin() for block_1
+    #> ! [2026-07-18 23:31:34] [WARN] Skipping eyeris::detrend() for block_1
+    #> ✔ [2026-07-18 23:31:34] [OKAY] Running eyeris::zscore() for block_1
+    #> ℹ [2026-07-18 23:31:34] [INFO] Block processing summary:
+    #> ℹ [2026-07-18 23:31:34] [INFO] block_1: OK (steps: 6, latest:
     #> pupil_raw_deblink_detransient_interpolate_lpfilt_z)
-    #> ✔ [2026-07-18 21:19:16] [OKAY] Running eyeris::summarize_confounds()
+    #> ✔ [2026-07-18 23:31:34] [OKAY] Running eyeris::summarize_confounds()
 
     # Preview first and second steps of the pipeline
     plot(
@@ -228,10 +228,34 @@ output <- eyeris::glassbox(demo_data)
       preview_window = c(0, max(output$timeseries$block_1$time_secs)),
       seed = 0
     )
-    #> ℹ [2026-07-18 21:19:17] [INFO] Plotting block 1 with sampling rate 1000 Hz from
+    #> ℹ [2026-07-18 23:31:34] [INFO] Plotting block 1 with sampling rate 1000 Hz from
     #> possible blocks: 1
 
 <img src="complete-pipeline_files/figure-gfm/unnamed-chunk-3-2.png" alt="" width="100%" /><img src="complete-pipeline_files/figure-gfm/unnamed-chunk-3-3.png" alt="" width="100%" />
+
+### Automatic Sampling-Grid Repair
+
+Before any rate-dependent step runs, `glassbox()` places each recording
+block onto the expected **uniform sampling grid** via
+`eyeris::resample()`. Most trackers (e.g., EyeLink) zero-fill missing
+pupil samples, so their time vector is already evenly spaced and this
+step is a guaranteed **no-op**. Some hardware instead *drops* samples
+when pupil data is missing, leaving holes that would silently distort
+filtering, downsampling, and any other step that assumes a fixed
+sampling rate.
+
+When irregular sampling is detected, `resample()` repairs the time axis
+in two stages: it anchors a uniform grid on the first *reliable* regular
+interval (so early timing jitter doesn’t offset the whole grid),
+interpolates local sub-period jitter onto that grid, and inserts `NA`
+rows at any longer-than-expected gaps (the dropped samples). Those `NA`
+gaps are then filled by the `interpolate()` step later in the pipeline,
+and the inserted rows are flagged in an `is_resampled` column (also
+surfaced by `summarize_confounds()` as `n_resampled` /
+`prop_resampled`).
+
+This step runs automatically by default. To disable it, pass
+`resample = FALSE` to `glassbox()`.
 
 ### Running the Pipeline Interactively
 
@@ -254,20 +278,20 @@ output <- eyeris::glassbox(
   deblink = list(extend = 40),
   lpfilt = list(plot_freqz = FALSE)
 )
-#> ✔ [2026-07-18 21:19:17] [OKAY] Running eyeris::load_asc()
-#> ℹ [2026-07-18 21:19:17] [INFO] Processing block: block_1
-#> ✔ [2026-07-18 21:19:17] [OKAY] Running eyeris::deblink() for block_1
-#> ✔ [2026-07-18 21:19:17] [OKAY] Running eyeris::detransient() for block_1
-#> ✔ [2026-07-18 21:19:17] [OKAY] Running eyeris::interpolate() for block_1
-#> ✔ [2026-07-18 21:19:17] [OKAY] Running eyeris::lpfilt() for block_1
-#> ! [2026-07-18 21:19:17] [WARN] Skipping eyeris::downsample() for block_1
-#> ! [2026-07-18 21:19:17] [WARN] Skipping eyeris::bin() for block_1
-#> ! [2026-07-18 21:19:17] [WARN] Skipping eyeris::detrend() for block_1
-#> ✔ [2026-07-18 21:19:17] [OKAY] Running eyeris::zscore() for block_1
-#> ℹ [2026-07-18 21:19:18] [INFO] Block processing summary:
-#> ℹ [2026-07-18 21:19:18] [INFO] block_1: OK (steps: 6, latest:
+#> ✔ [2026-07-18 23:31:35] [OKAY] Running eyeris::load_asc()
+#> ℹ [2026-07-18 23:31:35] [INFO] Processing block: block_1
+#> ✔ [2026-07-18 23:31:35] [OKAY] Running eyeris::deblink() for block_1
+#> ✔ [2026-07-18 23:31:35] [OKAY] Running eyeris::detransient() for block_1
+#> ✔ [2026-07-18 23:31:35] [OKAY] Running eyeris::interpolate() for block_1
+#> ✔ [2026-07-18 23:31:35] [OKAY] Running eyeris::lpfilt() for block_1
+#> ! [2026-07-18 23:31:35] [WARN] Skipping eyeris::downsample() for block_1
+#> ! [2026-07-18 23:31:35] [WARN] Skipping eyeris::bin() for block_1
+#> ! [2026-07-18 23:31:35] [WARN] Skipping eyeris::detrend() for block_1
+#> ✔ [2026-07-18 23:31:35] [OKAY] Running eyeris::zscore() for block_1
+#> ℹ [2026-07-18 23:31:35] [INFO] Block processing summary:
+#> ℹ [2026-07-18 23:31:35] [INFO] block_1: OK (steps: 6, latest:
 #> pupil_raw_deblink_detransient_interpolate_lpfilt_z)
-#> ✔ [2026-07-18 21:19:18] [OKAY] Running eyeris::summarize_confounds()
+#> ✔ [2026-07-18 23:31:35] [OKAY] Running eyeris::summarize_confounds()
 ```
 
 ##### Pipeline Steps with Overridable Parameters
