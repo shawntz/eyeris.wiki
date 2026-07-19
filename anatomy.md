@@ -126,7 +126,7 @@ parameters and a worked example:
 | 6\. Lowpass filter      | `eyeris::lpfilt()`              | Smooth the pupil time series                                                                              |
 | *(optional)* Downsample | `eyeris::downsample()`          | Decimate to a lower sampling rate (anti-aliased)                                                          |
 | *(optional)* Bin        | `eyeris::bin()`                 | Average samples within fixed time bins                                                                    |
-| *(optional)* Detrend    | `eyeris::detrend()`             | Remove a linear trend from the time series                                                                |
+| *(optional)* Detrend    | `eyeris::detrend()`             | Remove a linear or spline trend from the time series                                                      |
 | 7\. Z-score             | `eyeris::zscore()`              | Standardize to mean 0 and SD 1                                                                            |
 | *(summary)* Confounds   | `eyeris::summarize_confounds()` | Tabulate per-step data-quality metrics                                                                    |
 
